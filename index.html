@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أرشيف امتحانات جامعة الأزهر - مبادرة طلابية مستقلة</title>
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-dark: #0a3622;
+      --accent: #c59b27;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 2rem 1rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+    header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.4rem; }
+    header p { color: #d1fae5; font-size: 0.95rem; max-width: 680px; margin: 0 auto 1.2rem; }
+    .header-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 0.55rem 1.2rem; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 0.9rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #b0881f; }
+    .btn-light { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-light:hover { background: rgba(255,255,255,0.25); }
+    .container { max-width: 1150px; margin: 1.5rem auto; padding: 0 1rem; }
+    .filters {
+      background: var(--card); padding: 1.25rem; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 1.5rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem;
+    }
+    .filter-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
+    select, input[type="text"], input[type="url"] {
+      width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; background: #fff; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); }
+    .stats-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; font-size: 0.9rem; color: var(--muted); flex-wrap: wrap; gap: 0.5rem;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem;
+    }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 1.15rem;
+      border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.07); border-color: #cbd5e1; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+    .badge {
+      font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 6px;
+    }
+    .b-faculty { background: #ecfdf5; color: var(--primary); }
+    .b-gender { background: #eff6ff; color: #1d4ed8; }
+    .b-branch { background: #fef3c7; color: #92400e; }
+    .b-year { background: #f3f4f6; color: #374151; }
+    .card h3 { font-size: 1.05rem; font-weight: 800; color: #111827; margin-bottom: 0.35rem; }
+    .card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .card-footer {
+      display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: auto;
+    }
+    .btn-sm {
+      flex: 1; text-align: center; padding: 0.45rem; border-radius: 7px; font-size: 0.82rem;
+      font-weight: 700; text-decoration: none; cursor: pointer; border: none;
+    }
+    .btn-view { background: var(--primary); color: #fff; }
+    .btn-view:hover { background: var(--primary-dark); }
+    .btn-del { background: #fee2e2; color: #b91c1c; flex: 0 0 auto; padding: 0.45rem 0.75rem; }
+    /* Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 100; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal.active { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 520px;
+      padding: 1.5rem; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .form-grid { display: grid; gap: 0.8rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .img-preview { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 0.5rem; display: none; object-fit: contain; border: 1px solid var(--border); }
+    #viewModal img { width: 100%; border-radius: 8px; margin-top: 0.75rem; }
+    footer {
+      background: #eef2f0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1.75rem 1rem;
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .disclaimer-box {
+      max-width: 800px;
+      margin: 0 auto 0.65rem;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: #374151;
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>أرشيف امتحانات جامعة الأزهر</h1>
+  <p>مبادرة طلابية مستقلة لتجميع وأرشفة الامتحانات السابقة لكلية أصول الدين (بنين وبنات - القاهرة والأقاليم) وملحقات الكليات الشرعية</p>
+  <div class="header-actions">
+    <button class="btn btn-accent" onclick="openAddModal()">+ إضافة امتحان جديد</button>
+    <button class="btn btn-light" onclick="exportHTML()">💾 حفظ نسخة الموقع (index.html)</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="filters">
+    <div class="filter-group">
+      <label>بحث باسم المادة أو الدكتور</label>
+      <input type="text" id="searchInput" placeholder="مثلاً: قرآن، تفسير، حديث، توحيد..." oninput="renderExams()">
+    </div>
+    <div class="filter-group">
+      <label>الكلية / الشعبة</label>
+      <select id="facultyFilter" onchange="renderExams()">
+        <option value="all">الكل (أصول الدين + كليات أخرى)</option>
+        <option value="أصول الدين" selected>كلية / شعبة أصول الدين فقط</option>
+        <option value="الشريعة والقانون">الشريعة والقانون</option>
+        <option value="الدراسات الإسلامية">الدراسات الإسلامية (شعب أخرى)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>النوع</label>
+      <select id="genderFilter" onchange="renderExams()">
+        <option value="all">بنين وبنات</option>
+        <option value="بنات">بنات</option>
+        <option value="بنين">بنين</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>الفرع</label>
+      <select id="branchFilter" onchange="renderExams()">
+        <option value="all">كل الفروع</option>
+        <option value="القاهرة">القاهرة</option>
+        <option value="أقاليم">الأقاليم</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>الفرقة</label>
+      <select id="gradeFilter" onchange="renderExams()">
+        <option value="all">كل الفرق</option>
+        <option value="الفرقة الأولى">الفرقة الأولى</option>
+        <option value="الفرقة الثانية">الفرقة الثانية</option>
+        <option value="الفرقة الثالثة">الفرقة الثالثة</option>
+        <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>التخصص (للفرقة 3 و 4)</label>
+      <select id="deptFilter" onchange="renderExams()">
+        <option value="all">عام / الكل</option>
+        <option value="التفسير وعلوم القرآن">التفسير وعلوم القرآن</option>
+        <option value="الحديث وعلومه">الحديث وعلومه</option>
+        <option value="العقيدة والفلسفة">العقيدة والفلسفة</option>
+        <option value="الدعوة والثقافة الإسلامية">الدعوة والثقافة الإسلامية</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <span id="countText">جاري التحميل...</span>
+    <span>💡 لربط صورة الامتحان: ارفعي الصور على Google Drive وحطي اللينك بتاعها من زر تعديل/إضافة</span>
+  </div>
+
+  <div class="grid" id="examsGrid"></div>
+</div>
+
+<!-- Add Exam Modal -->
+<div class="modal" id="addModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>إضافة امتحان جديد</h3>
+      <button onclick="closeModal('addModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <form class="form-grid" onsubmit="addExam(event)">
+      <div>
+        <label>اسم المادة</label>
+        <input type="text" id="mSubject" required placeholder="مثال: التفسير التحليلي">
+      </div>
+      <div class="form-row">
+        <div>
+          <label>الكلية / الشعبة</label>
+          <select id="mFaculty">
+            <option value="أصول الدين">أصول الدين</option>
+            <option value="الشريعة والقانون">الشريعة والقانون</option>
+            <option value="الدراسات الإسلامية">الدراسات الإسلامية</option>
+          </select>
+        </div>
+        <div>
+          <label>السنة الجامعية</label>
+          <input type="text" id="mYear" required placeholder="2025 / 2026">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>النوع</label>
+          <select id="mGender">
+            <option value="بنات">بنات</option>
+            <option value="بنين">بنين</option>
+          </select>
+        </div>
+        <div>
+          <label>الفرع</label>
+          <select id="mBranch">
+            <option value="القاهرة">القاهرة</option>
+            <option value="أقاليم">أقاليم</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>الفرقة</label>
+          <select id="mGrade">
+            <option value="الفرقة الأولى">الفرقة الأولى</option>
+            <option value="الفرقة الثانية">الفرقة الثانية</option>
+            <option value="الفرقة الثالثة">الفرقة الثالثة</option>
+            <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+          </select>
+        </div>
+        <div>
+          <label>التخصص الدقيق</label>
+          <select id="mDept">
+            <option value="عام">عام</option>
+            <option value="التفسير وعلوم القرآن">التفسير وعلوم القرآن</option>
+            <option value="الحديث وعلومه">الحديث وعلومه</option>
+            <option value="العقيدة والفلسفة">العقيدة والفلسفة</option>
+            <option value="الدعوة والثقافة الإسلامية">الدعوة والثقافة الإسلامية</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>ملاحظات (اسم الدكتور / الترم / تخلفات)</label>
+        <input type="text" id="mNotes" placeholder="مثال: د/ منى مصطفى - الترم الثاني - تخلفات">
+      </div>
+      <div>
+        <label>رابط الامتحان على Google Drive (الأفضل للموقع)</label>
+        <input type="url" id="mLink" placeholder="https://drive.google.com/...">
+      </div>
+      <div>
+        <label>أو اختاري صورة من جهازك</label>
+        <input type="file" id="mFile" accept="image/*" onchange="previewFile(event)">
+        <img id="mPreview" class="img-preview" />
+      </div>
+      <button type="submit" class="btn btn-accent" style="justify-content:center;padding:0.75rem;">إضافة للأرشيف</button>
+    </form>
+  </div>
+</div>
+
+<!-- View Image Modal -->
+<div class="modal" id="viewModal">
+  <div class="modal-box" style="max-width:750px;">
+    <div class="modal-header">
+      <h3 id="vTitle">معاينة الامتحان</h3>
+      <button onclick="closeModal('viewModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <p id="vDetails" style="color:var(--muted);font-size:0.9rem;"></p>
+    <img id="vImg" src="" alt="ورقة الامتحان" />
+  </div>
+</div>
+
+<footer>
+  <div class="disclaimer-box">
+    <strong>تنبيه وإخلاء مسؤولية:</strong> هذا الموقع هو مبادرة طلابية مستقلة غير رسمية تهدف إلى تجميع وأرشفة أوراق الامتحانات السابقة المنتهية بغرض مساعدة الطلاب في المذاكرة والمراجعة، ولا يتبع إدارياً أو رسمياً لجامعة الأزهر الشريف، كما يخلو تماماً من أي امتحانات جارية أو مواد محمية بحقوق نشر تجارية.
+  </div>
+  <p>جميع الامتحانات المعروضة لسنوات سابقة منتهية • يمكنك إضافة الامتحانات وحفظ نسخة محدثة في أي وقت</p>
+</footer>
+
+<script id="exam-data-script">
+const DEFAULT_EXAMS = [
+  // امتحانات أصول الدين
+  { id: 1, subject: "القرآن الكريم (تخلفات)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2026", notes: "تخلف الفرقة الأولى مصريات - د/ منى مصطفى - تحريري", link: "", image: "" },
+  { id: 2, subject: "القرآن الكريم (استظهار)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2025 / 2026", notes: "الترم الثاني - مصريات - د/ رجاء حزين ود/ دعاء عفيفي", link: "", image: "" },
+  { id: 3, subject: "التفسير التحليلي (تخلفات)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "التفسير وعلوم القرآن", year: "2025 / 2026", notes: "كود: ف س ر 101 - أ.د/ صباح طنطاوي ود/ أسماء رمضان", link: "", image: "" },
+  { id: 4, subject: "حديث تحليلي (تخلفات)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "الحديث وعلومه", year: "2025 / 2026", notes: "كود: ح د ث 101 - د/ إيمان شلبي ود/ شيماء أمين", link: "", image: "" },
+  { id: 5, subject: "علوم الحديث (تخلفات)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "الحديث وعلومه", year: "2025 / 2026", notes: "كود: ح د ث 123 - أ.د/ أستيته عبد الحميد وأ.م/ ريهام عوض عزام", link: "", image: "" },
+  { id: 6, subject: "التوحيد (تخلفات)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "العقيدة والفلسفة", year: "2025 / 2026", notes: "تخلف من الفرقة الأولى - د/ سمية عبد الفتاح", link: "", image: "" },
+  { id: 7, subject: "الملل والنحل (تخلفات)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الثانية", dept: "العقيدة والفلسفة", year: "2025 / 2026", notes: "كود: عقد 250 - مايو 2026 - د/ عزة رمضان ود/ دعاء يوسف", link: "", image: "" },
+  { id: 8, subject: "اللغة الإنجليزية (English Language)", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2025 / 2026", notes: "كود: EngUsul - Dr. Heba Mansour & Dr. Nabila Fawzy", link: "", image: "" },
+  { id: 9, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2017", notes: "مصريات ووافدات عرب وغير عرب", link: "", image: "" },
+  { id: 10, subject: "استظهار القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2016", notes: "مايو 2016 - أ.د/ عبد النعيم علي محمد", link: "", image: "" },
+  { id: 11, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2014 / 2015", notes: "الفصل الدراسي الثاني - أ.د/ عبد النعيم محمد", link: "", image: "" },
+  { id: 12, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2010 / 2011", notes: "الفصل الدراسي الثاني - للمصريات", link: "", image: "" },
+  { id: 13, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2008 / 2009", notes: "للبنات بالقاهرة وفرعيها - الفصل الدراسي الثاني", link: "", image: "" },
+  { id: 14, subject: "القرآن الكريم (أصول الدين والدعوة)", faculty: "أصول الدين", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2025 / 2026", notes: "كلية أصول الدين والدعوة بطنطا - النموذج الثاني - أ.د/ محمود عبد الله", link: "", image: "" },
+  { id: 15, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019", notes: "الدراسات الإسلامية والعربية بنين قنا - أ.د/ أحمد عبد الحميد العوني", link: "", image: "" },
+  { id: 16, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "الدراسات الإسلامية والعربية للبنات بكفر الشيخ - أ.د/ عماد عبد العاطي", link: "", image: "" },
+  { id: 17, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "الدراسات الإسلامية والعربية للبنات بالزقازيق - الفصل الثاني", link: "", image: "" },
+  { id: 18, subject: "القرآن الكريم", faculty: "أصول الدين", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "الدراسات الإسلامية والعربية للبنات بالسادات - د/ رمضان حميدة", link: "", image: "" },
+
+  // امتحانات الكليات والشعب الأخرى
+  { id: 19, subject: "القرآن الكريم (ق 101)", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2021 / 2022", notes: "شريعة وقانون دمنهور (قانون) - دور مايو 2022", link: "", image: "" },
+  { id: 20, subject: "القرآن الكريم (قرآن 100)", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2021 / 2022", notes: "شريعة وقانون بأسيوط (قانون) - أ.د/ الليثي حمدي الليثي", link: "", image: "" },
+  { id: 21, subject: "القرآن الكريم", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2020 / 2021", notes: "شريعة وقانون بأسيوط (قانون) - د/ محمد راشد", link: "", image: "" },
+  { id: 22, subject: "القرآن الكريم (شريعة إسلامية)", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2020 / 2021", notes: "شريعة وقانون بأسيوط - دور مايو", link: "", image: "" },
+  { id: 23, subject: "القرآن الكريم", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "شريعة وقانون بأسيوط (شريعة إسلامية) - سبتمبر 2020", link: "", image: "" },
+  { id: 24, subject: "القرآن الكريم", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "شريعة وقانون بأسيوط (قانون) - سبتمبر 2020", link: "", image: "" },
+  { id: 25, subject: "القرآن الكريم (نظام قديم)", faculty: "الشريعة والقانون", gender: "بنين", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "شريعة وقانون بالقاهرة (عربي وإنجليزي) - تخلف", link: "", image: "" },
+  { id: 26, subject: "القرآن الكريم", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2018 / 2019", notes: "شريعة وقانون بأسيوط (بقسميها) - مايو 2019", link: "", image: "" },
+  { id: 27, subject: "القرآن الكريم", faculty: "الشريعة والقانون", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2016 / 2017", notes: "شريعة وقانون بأسيوط (نظام أربع سنوات)", link: "", image: "" },
+  { id: 28, subject: "القرآن الكريم (شريعة وقانون)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2021 / 2022", notes: "الدراسات الإسلامية والعربية بنات الإسكندرية - يونيو 2022", link: "", image: "" },
+  { id: 29, subject: "القرآن الكريم (لغة عربية)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2020 / 2021", notes: "تخلف الفرقة الأولى مصريات - د/ رحاب خيري السيد", link: "", image: "" },
+  { id: 30, subject: "القرآن الكريم (شعبة الشريعة)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "الدراسات الإسلامية والعربية للبنات بالزقازيق", link: "", image: "" },
+  { id: 31, subject: "استظهار القرآن الكريم (شريعة)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "كلية البنات الأزهرية بالعاشر من رمضان - مستجدات", link: "", image: "" },
+  { id: 32, subject: "القرآن الكريم (شعبة الشريعة)", faculty: "الدراسات الإسلامية", gender: "بنين", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "الدراسات الإسلامية والعربية بنين بالديدامون شرقية - د/ محمود دياب", link: "", image: "" },
+  { id: 33, subject: "القرآن الكريم (عربي وشريعة)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "أقاليم", grade: "الفرقة الأولى", dept: "عام", year: "2019 / 2020", notes: "الدراسات الإسلامية والعربية للبنات بالقرين - أ.د/ صبري", link: "", image: "" },
+  { id: 34, subject: "القرآن الكريم (جميع الأقسام)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2013 / 2014", notes: "فرع البنات بالقاهرة - مصريات - د/ سهير الفيل", link: "", image: "" },
+  { id: 35, subject: "القرآن الكريم (جميع الأقسام)", faculty: "الدراسات الإسلامية", gender: "بنات", branch: "القاهرة", grade: "الفرقة الأولى", dept: "عام", year: "2012 / 2013", notes: "فرع البنات بالقاهرة - د/ سهير الفيل", link: "", image: "" }
+];
+</script>
+
+<script>
+  let exams = JSON.parse(localStorage.getItem('azhar_usul_exams_v2')) || DEFAULT_EXAMS;
+  let uploadedBase64 = "";
+
+  function saveLocal() {
+    try { localStorage.setItem('azhar_usul_exams_v2', JSON.stringify(exams)); } catch(e) {}
+  }
+
+  function renderExams() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const fac = document.getElementById('facultyFilter').value;
+    const gen = document.getElementById('genderFilter').value;
+    const br = document.getElementById('branchFilter').value;
+    const gr = document.getElementById('gradeFilter').value;
+    const dp = document.getElementById('deptFilter').value;
+
+    const filtered = exams.filter(e => {
+      const matchQ = !q || e.subject.toLowerCase().includes(q) || (e.notes && e.notes.toLowerCase().includes(q)) || e.year.includes(q);
+      const matchFac = fac === 'all' || e.faculty === fac;
+      const matchGen = gen === 'all' || e.gender === gen;
+      const matchBr = br === 'all' || e.branch === br;
+      const matchGr = gr === 'all' || e.grade === gr;
+      const matchDp = dp === 'all' || e.dept === dp;
+      return matchQ && matchFac && matchGen && matchBr && matchGr && matchDp;
+    });
+
+    document.getElementById('countText').textContent = `عدد الامتحانات المعروضة: ${filtered.length} من إجمالي ${exams.length}`;
+    const grid = document.getElementById('examsGrid');
+    grid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:2rem;color:#6b7280;">لا توجد امتحانات مطابقة للبحث الحالي.</p>';
+      return;
+    }
+
+    filtered.forEach(e => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div>
+          <div class="badges">
+            <span class="badge b-faculty">${e.faculty}</span>
+            <span class="badge b-gender">${e.gender}</span>
+            <span class="badge b-branch">${e.branch}</span>
+            <span class="badge b-year">${e.grade}</span>
+            ${e.dept && e.dept !== 'عام' ? `<span class="badge b-year">${e.dept}</span>` : ''}
+          </div>
+          <h3>${e.subject} (${e.year})</h3>
+          <p>${e.notes || 'امتحان سابق'}</p>
+        </div>
+        <div class="card-footer">
+          ${e.link ? `<a href="${e.link}" target="_blank" class="btn-sm btn-view">فتح الامتحان (Drive)</a>` :
+            e.image ? `<button onclick="viewImage(${e.id})" class="btn-sm btn-view">عرض ورقة الامتحان</button>` :
+            `<button onclick="attachToExisting(${e.id})" class="btn-sm" style="background:#f3f4f6;color:#374151;">+ إرفاق الصورة / الرابط</button>`}
+          <button onclick="deleteExam(${e.id})" class="btn-sm btn-del" title="حذف">🗑️</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openAddModal() {
+    uploadedBase64 = "";
+    document.getElementById('mPreview').style.display = 'none';
+    document.getElementById('addModal').classList.add('active');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  function previewFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      uploadedBase64 = ev.target.result;
+      const img = document.getElementById('mPreview');
+      img.src = uploadedBase64;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addExam(e) {
+    e.preventDefault();
+    const newItem = {
+      id: Date.now(),
+      subject: document.getElementById('mSubject').value,
+      faculty: document.getElementById('mFaculty').value,
+      year: document.getElementById('mYear').value,
+      gender: document.getElementById('mGender').value,
+      branch: document.getElementById('mBranch').value,
+      grade: document.getElementById('mGrade').value,
+      dept: document.getElementById('mDept').value,
+      notes: document.getElementById('mNotes').value,
+      link: document.getElementById('mLink').value,
+      image: uploadedBase64
+    };
+    exams.unshift(newItem);
+    saveLocal();
+    renderExams();
+    e.target.reset();
+    closeModal('addModal');
+  }
+
+  function attachToExisting(id) {
+    const url = prompt("ضعي رابط الصورة على Google Drive (أو اتركيه فارغاً لرفع صورة من جهازك):");
+    if (url && url.trim()) {
+      const item = exams.find(x => x.id === id);
+      if (item) { item.link = url.trim(); saveLocal(); renderExams(); }
+      return;
+    }
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = r => {
+        const item = exams.find(x => x.id === id);
+        if (item) { item.image = r.target.result; saveLocal(); renderExams(); }
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+
+  function viewImage(id) {
+    const item = exams.find(x => x.id === id);
+    if (!item) return;
+    document.getElementById('vTitle').textContent = `${item.subject} (${item.year})`;
+    document.getElementById('vDetails').textContent = `${item.faculty} - ${item.gender} - ${item.branch} | ${item.notes}`;
+    document.getElementById('vImg').src = item.image;
+    document.getElementById('viewModal').classList.add('active');
+  }
+
+  function deleteExam(id) {
+    if (!confirm("هل تريدين حذف هذا الامتحان من القائمة؟")) return;
+    exams = exams.filter(x => x.id !== id);
+    saveLocal();
+    renderExams();
+  }
+
+  function exportHTML() {
+    const docClone = document.documentElement.cloneNode(true);
+    docClone.querySelector('#examsGrid').innerHTML = '';
+    const dataScript = docClone.querySelector('#exam-data-script');
+    dataScript.textContent = `\nconst DEFAULT_EXAMS = ${JSON.stringify(exams, null, 2)};\n`;
+    const blob = new Blob(['<!DOCTYPE html>\n' + docClone.outerHTML], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+  }
+
+  renderExams();
+</script>
+</body>
+</html>
